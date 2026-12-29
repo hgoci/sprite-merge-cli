@@ -69,6 +69,21 @@ test("collects icons and reports skipped files", () => {
   }
 });
 
+test("keeps the first icon when names collide", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sprite-dup-"));
+  try {
+    writeFileSync(join(dir, "Star.svg"), CHECK);
+    writeFileSync(join(dir, "star.svg"), SIZED);
+    const { icons, skipped } = collectIcons(dir);
+    assert.equal(icons.length, 1);
+    assert.equal(icons[0].viewBox, "0 0 16 16");
+    assert.equal(skipped.length, 1);
+    assert.match(skipped[0], /duplicate name/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("parses cli defaults", () => {
   const options = parseArgs(["icons/"]);
   assert.equal(options.inputDir, "icons/");
